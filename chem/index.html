@@ -155,7 +155,7 @@ footer{color:var(--muted); font-size:12.5px; text-align:center; padding:28px 16p
     <div class="logo">ك</div>
     <div style="flex:1">
       <h1>كيمياء — تالتة ثانوي</h1>
-      <p>شرح بسيط، درس بدرس، واختبار في آخر كل درس</p>
+      <p>شرح بسيط واختبار بعد كل درس</p>
     </div>
     <button class="back hide" id="backBtn" onclick="goBack()">رجوع</button>
   </div>
@@ -247,7 +247,7 @@ footer{color:var(--muted); font-size:12.5px; text-align:center; padding:28px 16p
         h += '<button class="lesson" onclick="openLesson(\''+l.id+'\')">';
         h += '<span class="dot '+st.cls+'"></span>';
         h += '<span class="t"><b>'+esc(l.title)+'</b><small>'+(st.txt ? esc(st.txt) : esc(l.sub||''))+'</small></span>';
-        h += '<span style="color:#c9a227;font-weight:800">‹</span>';
+        h += '<span style="color:#c9a227;font-weight:800;font-size:15px">←</span>';
         h += '</button>';
       });
       h += '</section>';
