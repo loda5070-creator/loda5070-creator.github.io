@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3b57">
+<title>كيمياء تالتة ثانوي — شرح بسيط واختبر نفسك</title>
+<meta name="description" content="شرح بسيط لمنهج الكيمياء للصف الثالث الثانوي، درس بدرس، مع اختبار قصير بعد كل درس يرجع يشرح النقطة اللي غلطت فيها.">
+<style>
+:root{
+  --navy:#0f3b57; --navy-2:#164e70; --gold:#c9a227; --gold-soft:#f0e2b4;
+  --cream:#faf7f0; --card:#ffffff; --ink:#14232c; --muted:#5f7383;
+  --line:#e7dfcd; --ok:#1f7a4d; --ok-bg:#e8f6ee; --bad:#b3261e; --bad-bg:#fdecea;
+  --radius:16px; --shadow:0 2px 10px rgba(15,59,87,.07), 0 1px 2px rgba(15,59,87,.05);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+body{
+  background:var(--cream); color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  font-size:17px; line-height:1.75;
+}
+a{color:var(--navy)}
+.wrap{max-width:760px; margin:0 auto; padding:0 16px 96px}
+header.top{
+  background:var(--navy); color:#fff; padding:18px 16px 16px;
+  border-bottom:3px solid var(--gold); position:relative;
+}
+header.top .in{max-width:760px; margin:0 auto; display:flex; align-items:center; gap:12px}
+.logo{
+  width:44px;height:44px;border-radius:12px;background:var(--gold);color:var(--navy);
+  display:grid;place-items:center;font-weight:800;font-size:20px;flex:0 0 auto;
+}
+header.top h1{font-size:19px; margin:0; font-weight:800; letter-spacing:.2px}
+header.top p{margin:2px 0 0; font-size:13px; color:#cfe0ea}
+.back{
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); color:#fff;
+  border-radius:10px; padding:8px 12px; font-size:14px; cursor:pointer; font-family:inherit;
+  display:inline-flex; align-items:center; gap:6px; flex:0 0 auto;
+}
+h2.section{font-size:20px; margin:26px 0 12px; font-weight:800; color:var(--navy)}
+.lead{color:var(--muted); font-size:15px; margin:14px 0 0}
+.hero{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; margin-top:18px; box-shadow:var(--shadow);
+}
+.hero h2{margin:0 0 6px; font-size:22px; color:var(--navy)}
+.hero p{margin:0; color:var(--muted); font-size:15px}
+.hero .row{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+.chip{
+  background:var(--gold-soft); color:#6b5200; border-radius:999px; padding:4px 12px;
+  font-size:13px; font-weight:700;
+}
+.chip.grey{background:#eef2f5; color:var(--muted)}
+.chip.ok{background:var(--ok-bg); color:var(--ok)}
+
+.chapter{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); margin-top:16px; overflow:hidden; box-shadow:var(--shadow)}
+.chapter .head{display:flex; align-items:center; gap:12px; padding:16px}
+.chapter .num{
+  width:38px;height:38px;border-radius:10px;background:var(--navy);color:#fff;
+  display:grid;place-items:center;font-weight:800;flex:0 0 auto;font-size:16px;
+}
+.chapter .head h3{margin:0; font-size:17px; color:var(--navy); font-weight:800}
+.chapter .head span{display:block; font-size:12.5px; color:var(--muted); font-weight:400; margin-top:2px}
+.chapter .bar{height:5px; background:#efe9da; margin:0 16px; border-radius:99px; overflow:hidden}
+.chapter .bar i{display:block; height:100%; background:var(--gold); width:0}
+.lesson{
+  display:flex; align-items:center; gap:12px; padding:14px 16px; border-top:1px solid var(--line);
+  text-decoration:none; color:inherit; background:transparent; width:100%; text-align:right;
+  font-family:inherit; font-size:16px; cursor:pointer;
+}
+.lesson:active{background:#fbf7ec}
+.lesson .t{flex:1; min-width:0}
+.lesson .t b{display:block; font-weight:700; font-size:15.5px; line-height:1.5}
+.lesson .t small{display:block; color:var(--muted); font-size:12.5px; margin-top:2px; line-height:1.5}
+.dot{width:10px;height:10px;border-radius:50%;background:#d8d2c2;flex:0 0 auto}
+.dot.done{background:var(--ok)}
+.dot.weak{background:var(--bad)}
+.dot.mid{background:var(--gold)}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-top:14px; box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px; font-size:18px; color:var(--navy)}
+.card p{margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+.card b{color:var(--navy)}
+.formula{
+  direction:ltr; text-align:center; font-family:"Consolas","Courier New",monospace;
+  background:#f5f1e6; border:1px dashed var(--line); border-radius:10px;
+  padding:10px; margin:10px 0; font-size:15px; letter-spacing:.3px;
+}
+.note{background:#fdf8e7; border-right:4px solid var(--gold); border-radius:8px; padding:10px 12px; font-size:15px; margin:10px 0}
+.trick{display:flex; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line); font-size:15.5px}
+.trick:last-child{border-bottom:0}
+.trick .n{color:var(--gold); font-weight:800; flex:0 0 auto}
+.trap{border-right:4px solid var(--bad); background:#fdf6f5; border-radius:8px; padding:10px 12px; margin:10px 0; font-size:15px}
+.trap .w{color:var(--bad); font-weight:700; display:block; margin-bottom:2px}
+.trap .r{color:var(--ok); font-weight:700; display:block; margin-top:6px}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--navy); color:#fff; border:0; border-radius:12px; padding:14px 20px;
+  font-size:16px; font-weight:700; font-family:inherit; cursor:pointer; width:100%; margin-top:16px;
+}
+.btn.gold{background:var(--gold); color:#241c00}
+.btn.ghost{background:#fff; color:var(--navy); border:1.5px solid var(--navy)}
+.btn:active{transform:translateY(1px)}
+.btn.small{width:auto; padding:10px 16px; font-size:14.5px; margin-top:0}
+
+.qwrap{margin-top:18px}
+.qmeta{display:flex; align-items:center; justify-content:space-between; font-size:13.5px; color:var(--muted); margin-bottom:10px}
+.qbar{height:6px;background:#eae3d2;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.qbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.qtext{font-size:18px; font-weight:700; line-height:1.7; margin:0 0 14px; color:var(--navy)}
+.opt{
+  display:flex; gap:12px; align-items:flex-start; width:100%; text-align:right;
+  background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:13px 14px;
+  margin-bottom:10px; font-size:16px; font-family:inherit; color:var(--ink); cursor:pointer; line-height:1.6;
+}
+.opt .k{
+  width:26px;height:26px;border-radius:8px;background:#f1ecdd;color:var(--navy);
+  display:grid;place-items:center;font-weight:800;font-size:13.5px;flex:0 0 auto;
+}
+.opt.right{border-color:var(--ok); background:var(--ok-bg)}
+.opt.right .k{background:var(--ok); color:#fff}
+.opt.wrong{border-color:var(--bad); background:var(--bad-bg)}
+.opt.wrong .k{background:var(--bad); color:#fff}
+.opt[disabled]{cursor:default; opacity:1}
+.feedback{border-radius:12px; padding:14px; margin-top:6px; font-size:15.5px}
+.feedback.ok{background:var(--ok-bg); border:1px solid #bfe3cf; color:#14532d}
+.feedback.no{background:#fff8f7; border:1px solid #f2c9c5; color:#7f1d1a}
+.feedback h4{margin:0 0 6px; font-size:15.5px}
+.feedback p{margin:0 0 8px}
+.weaklist{margin:10px 0 0; padding:0; list-style:none}
+.weaklist li{border-top:1px solid var(--line); padding:10px 0; font-size:15px; display:flex; gap:10px; align-items:flex-start}
+.weaklist li:first-child{border-top:0}
+.weaklist .x{color:var(--bad); font-weight:800; flex:0 0 auto}
+.big{font-size:34px; font-weight:800; color:var(--navy); line-height:1.2}
+.center{text-align:center}
+footer{color:var(--muted); font-size:12.5px; text-align:center; padding:28px 16px 40px; line-height:1.9}
+.sticky{
+  position:fixed; inset-inline:0; bottom:0; background:rgba(250,247,240,.96);
+  border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(6px); z-index:20;
+}
+.sticky .in{max-width:760px; margin:0 auto; display:flex; gap:10px}
+.sticky .btn{margin-top:0}
+.hide{display:none !important}
+.pill{display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:99px; background:#eef2f5; color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="logo">ك</div>
+    <div style="flex:1">
+      <h1>كيمياء — تالتة ثانوي</h1>
+      <p>شرح بسيط، درس بدرس، واختبار في آخر كل درس</p>
+    </div>
+    <button class="back hide" id="backBtn" onclick="goBack()">رجوع</button>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer>
+  الشرح مبني على أبواب منهج الوزارة الخمسة للصف الثالث الثانوي.<br>
+  المحتوى تعليمي، ومسائل الامتحان بتختلف من سنة لسنة.
+</footer>
+
+<script src="lessons-1.js"></script>
+<script src="lessons-2.js"></script>
+<script>
+(function(){
+  var L = window.LESSONS || [];
+  var KEY = 'chem3_v1';
+  var S = load();
+
+  function load(){
+    try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.lessons) return s; }catch(e){}
+    return {lessons:{}, last:null};
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  function stateOf(id){ return S.lessons[id] || {seen:false, done:false, weak:[]}; }
+  function byId(id){ for(var i=0;i<L.length;i++) if(L[i].id===id) return L[i]; return null; }
+  function chapters(){
+    var out = {}, order = [];
+    L.forEach(function(l){ if(!out[l.ch]){ out[l.ch]={n:l.ch, name:l.chName, sub:l.chSub, lessons:[]}; order.push(l.ch); } out[l.ch].lessons.push(l); });
+    return order.map(function(n){ return out[n]; });
+  }
+  var CH_NAMES = {
+    1:['الباب الأول','العناصر الانتقالية'],
+    2:['الباب الثاني','التحليل الكيميائي'],
+    3:['الباب الثالث','الاتزان الكيميائي'],
+    4:['الباب الرابع','الكيمياء الكهربية'],
+    5:['الباب الخامس','الكيمياء العضوية']
+  };
+  L.forEach(function(l){ var c = CH_NAMES[l.ch]||['','']; l.chName = c[1]; l.chSub = c[0]; });
+
+  var view = 'home', curLesson = null;
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function statusOf(l){
+    var st = stateOf(l.id);
+    if(st.done && (!st.weak || st.weak.length===0)) return {cls:'done', txt:'خلصت وكل حاجة صح'};
+    if(st.done) return {cls:'weak', txt:'خلصت، وفيه نقط محتاجة مراجعة'};
+    if(st.seen) return {cls:'mid', txt:'بدأت ومكملتش'};
+    return {cls:'', txt:''};
+  }
+
+  function renderHome(){
+    var h = '';
+    var doneCount = L.filter(function(l){ return stateOf(l.id).done; }).length;
+    var weakAll = [];
+    L.forEach(function(l){ (stateOf(l.id).weak||[]).forEach(function(q){ weakAll.push({l:l, q:q}); }); });
+
+    h += '<section class="hero">';
+    h += '<h2>ابدأ من أول درس</h2>';
+    h += '<p>كل درس شرح قصير بالعامية، وبعده اختبار صغير. لو غلطت في نقطة، الصفحة تشرحهالك تاني وتسألك عليها مرة كمان.</p>';
+    h += '<div class="row">';
+    h += '<span class="chip">'+L.length+' درس</span>';
+    h += '<span class="chip grey">'+doneCount+' خلصتهم</span>';
+    if(weakAll.length) h += '<span class="chip" style="background:#fdecea;color:#8a1c16">'+weakAll.length+' نقطة محتاجة مراجعة</span>';
+    h += '</div>';
+    if(S.last && byId(S.last)){
+      h += '<button class="btn" onclick="openLesson(\''+S.last+'\')">كمّل من حيث ما وقفت: '+esc(byId(S.last).title)+'</button>';
+    }
+    if(weakAll.length){
+      h += '<button class="btn ghost" onclick="openWeak()">راجع نقاط الضعف ('+weakAll.length+')</button>';
+    }
+    h += '</section>';
+
+    h += '<section class="card" style="display:flex;align-items:center;gap:12px;justify-content:space-between">';
+    h += '<div><b style="color:#0f3b57">المذكرة كاملة (PDF)</b><div style="font-size:13.5px;color:#5f7383">ملخص كل باب وأسئلة محلولة. لسه بتتجهز.</div></div>';
+    h += '<span class="chip grey">قريبًا</span>';
+    h += '</section>';
+
+    chapters().forEach(function(c){
+      var done = c.lessons.filter(function(l){ return stateOf(l.id).done; }).length;
+      var pct = Math.round(done / c.lessons.length * 100);
+      h += '<section class="chapter">';
+      h += '<div class="head"><div class="num">'+c.n+'</div><div style="flex:1"><h3>'+esc(c.name)+'</h3><span>'+esc(c.sub)+' · '+done+' من '+c.lessons.length+'</span></div></div>';
+      h += '<div class="bar"><i style="width:'+pct+'%"></i></div>';
+      c.lessons.forEach(function(l){
+        var st = statusOf(l);
+        h += '<button class="lesson" onclick="openLesson(\''+l.id+'\')">';
+        h += '<span class="dot '+st.cls+'"></span>';
+        h += '<span class="t"><b>'+esc(l.title)+'</b><small>'+(st.txt ? esc(st.txt) : esc(l.sub||''))+'</small></span>';
+        h += '<span style="color:#c9a227;font-weight:800">‹</span>';
+        h += '</button>';
+      });
+      h += '</section>';
+    });
+    document.getElementById('app').innerHTML = h;
+    setBack(false);
+  }
+
+  function renderLesson(id){
+    var l = byId(id); if(!l){ renderHome(); return; }
+    curLesson = l;
+    var st = stateOf(id);
+    st.seen = true; S.last = id; save();
+
+    var h = '';
+    h += '<div style="margin-top:18px"><span class="pill">'+esc(l.chSub)+' · '+esc(l.chName)+'</span></div>';
+    h += '<h2 class="section" style="margin-top:8px">'+esc(l.title)+'</h2>';
+    if(l.sub) h += '<p class="lead" style="margin-top:-6px">'+esc(l.sub)+'</p>';
+
+    (l.cards||[]).forEach(function(c,i){
+      h += '<section class="card" id="card-'+i+'">';
+      h += '<h3>'+esc(c.h)+'</h3>';
+      if(c.b) h += '<p>'+c.b+'</p>';
+      if(c.f) h += '<div class="formula">'+esc(c.f)+'</div>';
+      if(c.n) h += '<div class="note">'+c.n+'</div>';
+      h += '</section>';
+    });
+
+    if(l.tricks && l.tricks.length){
+      h += '<section class="card"><h3>تركات تخلّص بيها السؤال</h3>';
+      l.tricks.forEach(function(t,i){ h += '<div class="trick"><span class="n">'+(i+1)+'</span><span>'+t+'</span></div>'; });
+      h += '</section>';
+    }
+
+    if(l.traps && l.traps.length){
+      h += '<section class="card"><h3>فخاخ بتتكرر في الامتحان</h3>';
+      l.traps.forEach(function(t){
+        h += '<div class="trap"><span class="w">الغلط: '+t.w+'</span><span>الصح: '+t.r+'</span></div>';
+      });
+      h += '</section>';
+    }
+
+    if(l.quiz && l.quiz.length){
+      h += '<div class="sticky"><div class="in"><button class="btn gold" onclick="startQuiz(\''+id+'\')">اختبر نفسك ('+l.quiz.length+' أسئلة)</button></div></div>';
+    }
+
+    document.getElementById('app').innerHTML = h;
+    setBack(true);
+    window.scrollTo(0,0);
+  }
+
+  var Q = null; // quiz runtime
+
+  function startQuiz(id, only){
+    var l = byId(id);
+    var qs = (l.quiz||[]).map(function(q,i){ return {q:q, i:i}; });
+    if(only && only.length){ qs = qs.filter(function(x){ return only.indexOf(x.i)>=0; }); }
+    if(!qs.length) return;
+    Q = {lesson:l, queue:qs, pos:0, wrong:[], asked:{}, answered:false, total:qs.length, correct:0, redo:!!only};
+    renderQuiz();
+  }
+
+  function renderQuiz(){
+    var l = Q.lesson, item = Q.queue[Q.pos];
+    if(!item){ finishQuiz(); return; }
+    var q = item.q;
+    var h = '';
+    h += '<div class="qwrap">';
+    h += '<div class="qmeta"><span>سؤال '+(Q.pos+1)+' من '+Q.queue.length+'</span><span>'+esc(l.title)+'</span></div>';
+    h += '<div class="qbar"><i style="width:'+Math.round(Q.pos/Q.queue.length*100)+'%"></i></div>';
+    h += '<p class="qtext">'+q.q+'</p>';
+    var letters = ['أ','ب','ج','د'];
+    q.o.forEach(function(o,k){
+      h += '<button class="opt" id="opt-'+k+'" onclick="pick('+k+')"><span class="k">'+letters[k]+'</span><span>'+o+'</span></button>';
+    });
+    h += '<div id="fb"></div>';
+    h += '</div>';
+    document.getElementById('app').innerHTML = h;
+    setBack(true);
+    window.scrollTo(0,0);
+  }
+
+  function pick(k){
+    if(Q.answered) return;
+    Q.answered = true;
+    var item = Q.queue[Q.pos], q = item.q;
+    var right = q.a;
+    for(var i=0;i<q.o.length;i++){
+      var el = document.getElementById('opt-'+i);
+      el.setAttribute('disabled','disabled');
+      if(i===right) el.className = 'opt right';
+      if(i===k && k!==right) el.className = 'opt wrong';
+    }
+    var fb = document.getElementById('fb');
+    if(k===right){
+      Q.correct++;
+      var msg = (q.ok || 'صح. كده بالظبط.');
+      fb.innerHTML = '<div class="feedback ok"><h4>صح ✓</h4><p>'+msg+'</p><button class="btn small" onclick="nextQ()">اللي بعده</button></div>';
+    } else {
+      var already = Q.asked[item.i];
+      var body = '<div class="feedback no"><h4>مش صح — خلينا نرجع للنقطة دي</h4>';
+      if(q.why && q.why[k]) body += '<p>'+q.why[k]+'</p>';
+      body += '<p>'+(q.fix || '')+'</p>';
+      if(!already){
+        body += '<button class="btn small" onclick="retry()">فهمت، اسألني تاني</button>';
+        body += ' <button class="btn small ghost" onclick="nextQ()" style="margin-right:8px">كمّل</button>';
+      } else {
+        body += '<button class="btn small" onclick="nextQ()">كمّل</button>';
+      }
+      body += '</div>';
+      fb.innerHTML = body;
+      if(Q.wrong.indexOf(item.i) < 0) Q.wrong.push(item.i);
+    }
+    fb.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  function retry(){
+    var item = Q.queue[Q.pos];
+    Q.asked[item.i] = true;
+    Q.queue.push(item);
+    Q.pos++;
+    Q.answered = false;
+    renderQuiz();
+  }
+
+  function nextQ(){
+    Q.pos++;
+    Q.answered = false;
+    renderQuiz();
+  }
+
+  function finishQuiz(){
+    var l = Q.lesson;
+    var st = stateOf(l.id);
+    st.seen = true; st.done = true;
+    if(Q.wrong.length){
+      var merged = (st.weak||[]).slice();
+      Q.wrong.forEach(function(x){ if(merged.indexOf(x)<0) merged.push(x); });
+      st.weak = merged;
+    } else if(!Q.redo){
+      st.weak = [];
+    } else {
+      // remove the ones answered right this time
+      var left = (st.weak||[]).filter(function(x){ return Q.wrong.indexOf(x)>=0; });
+      st.weak = left;
+    }
+    save();
+
+    var h = '<div class="qwrap center">';
+    if(Q.wrong.length===0){
+      h += '<div class="big">تمام ✓</div>';
+      h += '<p>جاوبت على '+Q.queue.length+' سؤال صح.</p>';
+    } else {
+      h += '<div class="big">'+Q.wrong.length+' نقطة محتاجة مراجعة</div>';
+      h += '<p>دي النقط اللي غلطت فيها. افتح كل واحدة تشرحهالك تاني، وبعدين اختبر نفسك فيها لوحدها.</p>';
+      h += '<ul class="weaklist" style="text-align:right">';
+      Q.wrong.forEach(function(i){
+        var q = l.quiz[i];
+        h += '<li><span class="x">✕</span><span><b>'+esc(q.point||'نقطة')+'</b><br><span style="color:#5f7383;font-size:14px">'+esc(q.fix||'')+'</span></span></li>';
+      });
+      h += '</ul>';
+      h += '<button class="btn gold" onclick="startQuiz(\''+l.id+'\',['+Q.wrong.join(',')+'])">اختبرني في النقط دي تاني</button>';
+    }
+    h += '<button class="btn ghost" onclick="openLesson(\''+l.id+'\')">رجوع للشرح</button>';
+    h += '<button class="btn ghost" onclick="home()">كل الدروس</button>';
+    h += '</div>';
+    document.getElementById('app').innerHTML = h;
+    window.scrollTo(0,0);
+  }
+
+  function renderWeak(){
+    var items = [];
+    L.forEach(function(l){
+      (stateOf(l.id).weak||[]).forEach(function(i){
+        var q = l.quiz[i]; if(q) items.push({l:l, i:i, q:q});
+      });
+    });
+    var h = '<h2 class="section">نقاط الضعف</h2>';
+    if(!items.length){
+      h += '<div class="card"><p>مفيش نقط ضعف مسجلة. خلّص الاختبارات الأول.</p></div>';
+      h += '<button class="btn" onclick="home()">كل الدروس</button>';
+    } else {
+      h += '<p class="lead">دي النقط اللي غلطت فيها في الاختبارات. كل واحدة ليها شرح قصير وزرار يختبرك فيها.</p>';
+      items.forEach(function(it){
+        h += '<section class="card">';
+        h += '<span class="pill">'+esc(it.l.title)+'</span>';
+        h += '<h3 style="margin-top:8px">'+esc(it.q.point||'نقطة')+'</h3>';
+        h += '<p style="color:#5f7383;font-size:15px">'+esc(it.q.fix||'')+'</p>';
+        h += '<button class="btn small gold" onclick="startQuiz(\''+it.l.id+'\',['+it.i+'])">اختبرني فيها</button>';
+        h += '</section>';
+      });
+      h += '<button class="btn ghost" onclick="home()">كل الدروس</button>';
+    }
+    document.getElementById('app').innerHTML = h;
+    setBack(true);
+    window.scrollTo(0,0);
+  }
+
+  function setBack(on){ document.getElementById('backBtn').classList.toggle('hide', !on); }
+  function goBack(){
+    if(view==='quiz'){ view='lesson'; renderLesson(Q.lesson.id); return; }
+    home();
+  }
+  window.goBack = goBack;
+  window.home = function(){ view='home'; renderHome(); };
+  window.openLesson = function(id){ view='lesson'; renderLesson(id); };
+  window.openWeak = function(){ view='weak'; renderWeak(); };
+  window.startQuiz = function(id, only){ view='quiz'; startQuiz(id, only); };
+  window.pick = pick; window.retry = retry; window.nextQ = nextQ;
+
+  renderHome();
+})();
+</script>
+</body>
+</html>
