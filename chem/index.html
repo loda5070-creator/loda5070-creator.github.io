@@ -181,7 +181,7 @@ footer{color:var(--muted); font-size:12.5px; text-align:center; padding:28px 16p
     return {lessons:{}, last:null};
   }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-  function stateOf(id){ return S.lessons[id] || {seen:false, done:false, weak:[]}; }
+  function stateOf(id){ if(!S.lessons[id]) S.lessons[id] = {seen:false, done:false, weak:[]}; return S.lessons[id]; }
   function byId(id){ for(var i=0;i<L.length;i++) if(L[i].id===id) return L[i]; return null; }
   function chapters(){
     var out = {}, order = [];
