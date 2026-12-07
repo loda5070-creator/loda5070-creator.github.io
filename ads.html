@@ -508,8 +508,10 @@ input[type=text]:focus{outline:none;border-color:#d8b36a}
   ];
 
   const NICHES = {
-    dental: { id: 'dental', label: 'عيادات أسنان', templates: TEMPLATES },
-    clothes: { id: 'clothes', label: 'ملابس وأحذية', templates: CLOTHES }
+    dental: { id: 'dental', label: 'عيادات أسنان', templates: TEMPLATES,
+      sample: { name: 'عيادة النور للأسنان', phone: '0100 123 4567', offer: 'خصم 25% على التبييض', extra: 'الكشف مجانا اول زيارة' } },
+    clothes: { id: 'clothes', label: 'ملابس وأحذية', templates: CLOTHES,
+      sample: { name: 'بوتيك ليلى', phone: '0122 884 7710', offer: 'خصم 30% على التشكيلة الجديدة', extra: 'مقاسات من S لـ 3XL' } }
   };
 
   function render(canvas, opts) {
@@ -541,7 +543,7 @@ function data(){ return { name: $('name').value.trim() || 'اسم المحل', p
 function draw(){ AdMaker.render(cv, { niche: state.niche, template: state.template, size: state.size, data: data() }); }
 function buildChips(){
   const n = $('niche'); n.innerHTML='';
-  Object.values(AdMaker.NICHES).forEach(x=>{ const b=document.createElement('button'); b.className='chip'+(state.niche===x.id?' on':''); b.textContent=x.label; b.onclick=()=>{state.niche=x.id; const list=AdMaker.NICHES[x.id].templates; state.template=list[0].id; $('headline').value=list[0].headline; buildChips(); draw();}; n.appendChild(b); });
+  Object.values(AdMaker.NICHES).forEach(x=>{ const b=document.createElement('button'); b.className='chip'+(state.niche===x.id?' on':''); b.textContent=x.label; b.onclick=()=>{state.niche=x.id; const list=AdMaker.NICHES[x.id].templates; state.template=list[0].id; const sm=x.sample||{}; if(sm.name)$('name').value=sm.name; if(sm.phone)$('phone').value=sm.phone; if(sm.offer)$('offer').value=sm.offer; $('extra').value=sm.extra||''; $('headline').value=list[0].headline; buildChips(); draw();}; n.appendChild(b); });
   const t = $('tpl'); t.innerHTML='';
   AdMaker.NICHES[state.niche].templates.forEach(x=>{ const b=document.createElement('button'); b.className='chip'+(state.template===x.id?' on':''); b.textContent=x.name; b.onclick=()=>{state.template=x.id; $('headline').value=x.headline; buildChips(); draw();}; t.appendChild(b); });
   const s = $('sz'); s.innerHTML='';
