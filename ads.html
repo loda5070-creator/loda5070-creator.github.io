@@ -44,6 +44,8 @@ input[type=text]:focus{outline:none;border-color:#d8b36a}
       <input type="text" id="headline" value="ابتسامة تفرق">
       <label>سطر تحت العرض (اختياري)</label>
       <input type="text" id="extra" value="الكشف مجانًا أول زيارة">
+      <label>النشاط</label>
+      <div class="row" id="niche"></div>
       <label>الشكل</label>
       <div class="row" id="tpl"></div>
       <label>المقاس</label>
@@ -60,7 +62,8 @@ input[type=text]:focus{outline:none;border-color:#d8b36a}
   const SIZES = {
     sq: { w: 1080, h: 1080 },
     pt: { w: 1080, h: 1350 },
-    st: { w: 1080, h: 1920 }
+    st: { w: 1080, h: 1920 },
+    lb: { w: 1200, h: 628 }
   };
   const F = { reg: 'Cairo', black: 'Tajawal' };
 
@@ -353,15 +356,166 @@ input[type=text]:focus{outline:none;border-color:#d8b36a}
     phonePill(ctx, w / 2, r.phoneBottom - r.phoneH, d.phone, { h: r.phoneH, size: w * 0.042 * r.s, fill: 'rgba(243,238,228,0.05)', stroke: 'rgba(243,238,228,0.45)' });
   }
 
+  // ---------- generic portrait engine (used by the clothes set) ----------
+  function tGeneric(ctx, w, h, d, th) {
+    const r = rhythm(h, w);
+    const g = ctx.createLinearGradient(0, 0, w * 0.4, h);
+    g.addColorStop(0, th.bg[0]); g.addColorStop(0.5, th.bg[1]); g.addColorStop(1, th.bg[2]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    glow(ctx, w * 0.82, h * 0.10, w * 0.85, th.glow || '216,179,106', th.light ? 0.10 : 0.16);
+    glow(ctx, w * 0.10, h * 0.94, w * 0.7, th.glow2 || '216,179,106', th.light ? 0.12 : 0.08);
+    deco(ctx, w, h, th);
+    if (!th.light) vignette(ctx, w, h, 0.55);
+    noise(ctx, w, h, th.light ? 0.03 : 0.05);
+
+    label(ctx, d.name, w - r.pad, r.brandY, fitSize(ctx, d.name, w * 0.74, w * 0.027, 700, F.reg, 18), th.accent, 'right', 4);
+    ctx.save(); ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(w - r.pad, r.brandY + 26); ctx.lineTo(w - r.pad - 120, r.brandY + 26); ctx.stroke(); ctx.restore();
+
+    const ks = w * 0.022 * r.s, hsMax = w * 0.108 * r.s, osMax = w * 0.095 * r.s, es = w * 0.025 * r.s;
+    const hl = fitLines(ctx, d.headline, w - r.pad * 2, hsMax, 900, F.black, 2, 30);
+    const offSize = fitSize(ctx, d.offer, w - r.pad * 2, osMax, 900, F.black, 26);
+    const lead = hl.size * 1.16;
+    const total = ks * 2.2 + hl.lines.length * lead + offSize * 1.3 + (d.extra ? es * 2.1 : 0);
+    let y = r.contentTop + Math.max(0, (r.contentBottom - r.contentTop - total) * r.center);
+
+    label(ctx, d.kicker, w - r.pad, y, ks, th.light ? 'rgba(26,21,18,0.55)' : 'rgba(245,241,232,0.55)', 'right', 6);
+    y += ks * 1.5;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = th.ink;
+    for (const ln of hl.lines) {
+      const s2 = fitSize(ctx, ln, w - r.pad * 2, hl.size, 900, F.black, 24);
+      font(ctx, s2, 900, F.black); ctx.fillText(ln, w - r.pad, y + s2 * 0.78); y += lead;
+    }
+    ctx.restore();
+    y += offSize * 0.2;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right';
+    ctx.fillStyle = th.offerGrad ? goldGrad(ctx, w - r.pad, y, w - r.pad - 420, y + offSize) : th.accent;
+    if (!th.light) { ctx.shadowColor = th.shadow || 'rgba(216,179,106,0.30)'; ctx.shadowBlur = 26; }
+    font(ctx, offSize, 900, F.black); ctx.fillText(d.offer, w - r.pad, y + offSize * 0.82);
+    ctx.shadowBlur = 0; ctx.restore();
+    if (d.extra) {
+      y += offSize * 1.14;
+      label(ctx, d.extra, w - r.pad, y + es, fitSize(ctx, d.extra, w - r.pad * 2, es, 600, F.reg, 18),
+        th.light ? 'rgba(26,21,18,0.62)' : 'rgba(245,241,232,0.66)', 'right', 1);
+    }
+    label(ctx, th.cta || 'للحجز والاستفسار', w / 2, r.phoneBottom - r.phoneH - w * 0.035, w * 0.021,
+      th.light ? 'rgba(26,21,18,0.5)' : 'rgba(245,241,232,0.5)', 'center', 3);
+    phonePill(ctx, w / 2, r.phoneBottom - r.phoneH, d.phone, {
+      h: r.phoneH, size: w * 0.042 * r.s,
+      fill: th.light ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.06)',
+      stroke: th.accent, color: th.light ? th.ink : '#F7F3EA'
+    });
+  }
+
+  function deco(ctx, w, h, th) {
+    ctx.save();
+    if (th.deco === 'arcs') {
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.13; ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(w * 0.5, h * 1.03, w * (0.5 + i * 0.13), Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); }
+    } else if (th.deco === 'ring') {
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.14; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(w * 0.5, h * 0.46, w * 0.42, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.09;
+      ctx.beginPath(); ctx.arc(w * 0.5, h * 0.46, w * 0.48, 0, Math.PI * 2); ctx.stroke();
+    } else if (th.deco === 'frame') {
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.2; ctx.lineWidth = 1.5;
+      ctx.strokeRect(w * 0.045, h * 0.035, w * 0.91, h * 0.93);
+    } else if (th.deco === 'lines') {
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.10; ctx.lineWidth = 1;
+      for (let i = 1; i < 9; i++) { ctx.beginPath(); ctx.moveTo(0, h * i / 9); ctx.lineTo(w, h * i / 9); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  // ---------- wide (landscape) layout, 1200x628 ----------
+  function drawWide(ctx, w, h, d, th) {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, th.bg[0]); g.addColorStop(0.55, th.bg[1]); g.addColorStop(1, th.bg[2]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    glow(ctx, w * 0.78, h * 0.12, w * 0.6, th.glow || '216,179,106', th.light ? 0.12 : 0.18);
+    glow(ctx, w * 0.12, h * 0.95, w * 0.5, th.glow2 || '216,179,106', th.light ? 0.12 : 0.08);
+    if (!th.light) vignette(ctx, w, h, 0.45);
+    noise(ctx, w, h, th.light ? 0.03 : 0.045);
+
+    const pad = w * 0.055;
+    // divider
+    ctx.save(); ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(w * 0.30, h * 0.18); ctx.lineTo(w * 0.30, h * 0.82); ctx.stroke(); ctx.restore();
+
+    // right block: brand, kicker, headline, offer
+    label(ctx, d.name, w - pad, h * 0.17, fitSize(ctx, d.name, w * 0.6, w * 0.021, 700, F.reg, 15), th.accent, 'right', 3);
+    const ks = w * 0.0145, hsMax = w * 0.058, osMax = w * 0.05, es = w * 0.0165;
+    label(ctx, d.kicker, w - pad, h * 0.30, ks, th.light ? 'rgba(26,21,18,0.55)' : 'rgba(245,241,232,0.55)', 'right', 5);
+    const hl = fitLines(ctx, d.headline, w * 0.64, hsMax, 900, F.black, 2, 18);
+    let y = h * 0.30 + ks * 2.0;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = th.ink;
+    for (const ln of hl.lines) {
+      const s2 = fitSize(ctx, ln, w * 0.64, hl.size, 900, F.black, 16);
+      font(ctx, s2, 900, F.black); ctx.fillText(ln, w - pad, y + s2 * 0.8); y += hl.size * 1.14;
+    }
+    ctx.restore();
+    y += osMax * 0.30;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right';
+    ctx.fillStyle = th.offerGrad ? goldGrad(ctx, w - pad, y, w - pad - 300, y + osMax) : th.accent;
+    if (!th.light) { ctx.shadowColor = th.shadow || 'rgba(216,179,106,0.30)'; ctx.shadowBlur = 20; }
+    font(ctx, fitSize(ctx, d.offer, w * 0.64, osMax, 900, F.black, 16), 900, F.black);
+    ctx.fillText(d.offer, w - pad, y + osMax * 0.8);
+    ctx.shadowBlur = 0; ctx.restore();
+    if (d.extra) {
+      label(ctx, d.extra, w - pad, y + osMax * 1.65, fitSize(ctx, d.extra, w * 0.64, es, 600, F.reg, 14),
+        th.light ? 'rgba(26,21,18,0.62)' : 'rgba(245,241,232,0.66)', 'right', 1);
+    }
+
+    // left block: cta + phone
+    const cx = w * 0.15;
+    label(ctx, th.cta || 'للحجز والاستفسار', cx, h * 0.44, w * 0.0135, th.light ? 'rgba(26,21,18,0.5)' : 'rgba(245,241,232,0.5)', 'center', 2);
+    phonePill(ctx, cx, h * 0.50, d.phone, {
+      h: w * 0.062, size: w * 0.026,
+      fill: th.light ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.06)',
+      stroke: th.accent, color: th.light ? th.ink : '#F7F3EA', pad: 26
+    });
+  }
+
+  // ---------- niches ----------
+  const DENTAL_THEMES = {
+    gold:    { bg: ['#0A0D12', '#121822', '#080B0F'], accent: '#D8B36A', ink: '#F7F3EA', deco: 'arcs', offerGrad: true, cta: 'للحجز والاستفسار' },
+    light:   { bg: ['#FDFCF9', '#F3F0E8', '#E6E0D3'], accent: '#0F7A72', ink: '#0E161D', light: true, deco: 'ring', cta: 'اتصل أو واتساب' },
+    emerald: { bg: ['#05201D', '#0A2F2A', '#03100E'], accent: '#D8B36A', glow: '63,190,170', ink: '#F3F8F6', deco: 'ring', offerGrad: true, cta: 'احجز موعدك' },
+    bold:    { bg: ['#08090A', '#0D0E10', '#050607'], accent: '#F5F1E8', ink: '#FFFFFF', deco: 'frame', cta: 'كلمنا دلوقتي' }
+  };
+  const CLOTHES_THEMES = {
+    boutique: { bg: ['#1A0F17', '#2A1524', '#120A10'], accent: '#E3A6A0', glow: '227,166,160', ink: '#FAF3EE', deco: 'arcs', offerGrad: true, cta: 'كلمنا على واتساب' },
+    sand:     { bg: ['#FBF8F3', '#F1EBE1', '#E4DACB'], accent: '#8A6A4B', ink: '#1A1512', light: true, deco: 'frame', cta: 'اطلب على واتساب' },
+    neon:     { bg: ['#0B0B0F', '#141420', '#07070A'], accent: '#C6FF3D', glow: '198,255,61', ink: '#F5F7F2', deco: 'lines', cta: 'اطلب دلوقتي' },
+    olive:    { bg: ['#1C2118', '#2A3123', '#12150F'], accent: '#D9C58A', ink: '#F2EFE4', deco: 'ring', offerGrad: true, cta: 'زورونا أو كلمونا' }
+  };
+
   const TEMPLATES = [
-    { id: 'gold', name: 'ذهبي فخم', draw: tGold, headline: 'ابتسامة تفرق', kicker: 'عرض الشهر' },
-    { id: 'light', name: 'أبيض نضيف', draw: tLight, headline: 'أسنانك في إيد أمينة', kicker: 'عيادة أسنان' },
-    { id: 'emerald', name: 'أخضر طبي', draw: tEmerald, headline: 'تقويم أسنان شفاف', kicker: 'عرض خاص' },
-    { id: 'bold', name: 'أسود جسور', draw: tBold, headline: 'تبييض بالليزر في جلسة', kicker: 'عرض محدود' }
+    { id: 'gold', name: 'ذهبي فخم', draw: tGold, wide: drawWide, theme: DENTAL_THEMES.gold, headline: 'ابتسامة تفرق', kicker: 'عرض الشهر' },
+    { id: 'light', name: 'أبيض نضيف', draw: tLight, wide: drawWide, theme: DENTAL_THEMES.light, headline: 'أسنانك في إيد أمينة', kicker: 'عيادة أسنان' },
+    { id: 'emerald', name: 'أخضر طبي', draw: tEmerald, wide: drawWide, theme: DENTAL_THEMES.emerald, headline: 'تقويم أسنان شفاف', kicker: 'عرض خاص' },
+    { id: 'bold', name: 'أسود جسور', draw: tBold, wide: drawWide, theme: DENTAL_THEMES.bold, headline: 'تبييض بالليزر في جلسة', kicker: 'عرض محدود' }
   ];
 
+  function clothTemplate(id, name, theme, headline, kicker) {
+    return { id, name, theme, headline, kicker, draw: function (ctx, w, h, d) { tGeneric(ctx, w, h, d, theme); }, wide: drawWide };
+  }
+  const CLOTHES = [
+    clothTemplate('boutique', 'بوتيك', CLOTHES_THEMES.boutique, 'تشكيلة الشتاء وصلت', 'جديد البوتيك'),
+    clothTemplate('sand', 'رملي هادي', CLOTHES_THEMES.sand, 'ملابس شيك بسعر معقول', 'تشكيلة جديدة'),
+    clothTemplate('neon', 'نيون جسور', CLOTHES_THEMES.neon, 'أحذية رياضية أصلية', 'نزل الجديد'),
+    clothTemplate('olive', 'زيتي دافي', CLOTHES_THEMES.olive, 'جاكيتات وبلاطي', 'عرض الأسبوع')
+  ];
+
+  const NICHES = {
+    dental: { id: 'dental', label: 'عيادات أسنان', templates: TEMPLATES },
+    clothes: { id: 'clothes', label: 'ملابس وأحذية', templates: CLOTHES }
+  };
+
   function render(canvas, opts) {
-    const t = TEMPLATES.find(x => x.id === opts.template) || TEMPLATES[0];
+    const niche = NICHES[opts.niche] || NICHES.dental;
+    const list = niche.templates;
+    const t = list.find(x => x.id === opts.template) || list[0];
     const s = SIZES[opts.size] || SIZES.sq;
     canvas.width = s.w; canvas.height = s.h;
     const ctx = canvas.getContext('2d');
@@ -370,34 +524,37 @@ input[type=text]:focus{outline:none;border-color:#d8b36a}
     const data = Object.assign({ headline: t.headline, kicker: t.kicker }, opts.data || {});
     if (!data.headline) data.headline = t.headline;
     if (!data.kicker) data.kicker = t.kicker;
-    t.draw(ctx, s.w, s.h, data);
+    if (s.w > s.h && t.wide) t.wide(ctx, s.w, s.h, data, t.theme);
+    else t.draw(ctx, s.w, s.h, data);
     return canvas;
   }
 
-  window.AdMaker = { render, TEMPLATES, SIZES };
+  window.AdMaker = { render, TEMPLATES, CLOTHES, NICHES, SIZES };
 })();
 
 </script>
 <script>
 const cv = document.getElementById('cv');
-const state = { template: 'gold', size: 'sq' };
+const state = { niche: 'dental', template: 'gold', size: 'sq' };
 const $ = id => document.getElementById(id);
 function data(){ return { name: $('name').value.trim() || 'اسم المحل', phone: $('phone').value.trim() || '0100 000 0000', offer: $('offer').value.trim() || 'عرض خاص', extra: $('extra').value.trim(), headline: $('headline').value.trim() }; }
-function draw(){ AdMaker.render(cv, { template: state.template, size: state.size, data: data() }); }
+function draw(){ AdMaker.render(cv, { niche: state.niche, template: state.template, size: state.size, data: data() }); }
 function buildChips(){
+  const n = $('niche'); n.innerHTML='';
+  Object.values(AdMaker.NICHES).forEach(x=>{ const b=document.createElement('button'); b.className='chip'+(state.niche===x.id?' on':''); b.textContent=x.label; b.onclick=()=>{state.niche=x.id; const list=AdMaker.NICHES[x.id].templates; state.template=list[0].id; $('headline').value=list[0].headline; buildChips(); draw();}; n.appendChild(b); });
   const t = $('tpl'); t.innerHTML='';
-  AdMaker.TEMPLATES.forEach(x=>{ const b=document.createElement('button'); b.className='chip'+(state.template===x.id?' on':''); b.textContent=x.name; b.onclick=()=>{state.template=x.id; $('headline').value=x.headline; buildChips(); draw();}; t.appendChild(b); });
+  AdMaker.NICHES[state.niche].templates.forEach(x=>{ const b=document.createElement('button'); b.className='chip'+(state.template===x.id?' on':''); b.textContent=x.name; b.onclick=()=>{state.template=x.id; $('headline').value=x.headline; buildChips(); draw();}; t.appendChild(b); });
   const s = $('sz'); s.innerHTML='';
-  [['sq','مربع 1:1'],['pt','طولي 4:5'],['st','ستوري 9:16']].forEach(([k,lab])=>{ const b=document.createElement('button'); b.className='chip'+(state.size===k?' on':''); b.textContent=lab; b.onclick=()=>{state.size=k; buildChips(); draw();}; s.appendChild(b); });
+  [['sq','مربع 1:1'],['pt','طولي 4:5'],['st','ستوري 9:16'],['lb','بانر ‎1200×628‎']].forEach(([k,lab])=>{ const b=document.createElement('button'); b.className='chip'+(state.size===k?' on':''); b.textContent=lab; b.onclick=()=>{state.size=k; buildChips(); draw();}; s.appendChild(b); });
 }
 function save(sizeKey){
   const c = document.createElement('canvas');
-  AdMaker.render(c, { template: state.template, size: sizeKey, data: data() });
+  AdMaker.render(c, { niche: state.niche, template: state.template, size: sizeKey, data: data() });
   c.toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download = 'ad-' + state.template + '-' + sizeKey + '.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); }, 'image/png');
 }
 ['name','phone','offer','extra','headline'].forEach(id=>$(id).addEventListener('input', draw));
 $('dl').onclick = ()=>save(state.size);
-$('dlall').onclick = ()=>{ ['sq','pt','st'].forEach((k,i)=>setTimeout(()=>save(k), i*700)); };
+$('dlall').onclick = ()=>{ ['sq','pt','st','lb'].forEach((k,i)=>setTimeout(()=>save(k), i*700)); };
 document.fonts.ready.then(()=>{ buildChips(); draw(); });
 </script>
 <script>
