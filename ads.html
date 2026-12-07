@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد إعلانات المحلات</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Tajawal:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0f14;color:#e9e6de;font-family:'Cairo',system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:6px 0 2px;font-weight:800}
+.sub{color:#8b93a1;font-size:14px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.stage{background:#11151c;border:1px solid #222834;border-radius:16px;padding:12px;display:flex;justify-content:center}
+canvas{max-width:100%;height:auto;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+label{display:block;font-size:13px;color:#a9b1bd;margin:14px 0 6px}
+input[type=text]{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #2a3140;background:#141922;color:#fff;font-family:'Cairo';font-size:16px}
+input[type=text]:focus{outline:none;border-color:#d8b36a}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;min-width:78px;padding:11px 8px;border-radius:11px;border:1px solid #2a3140;background:#141922;color:#cfd6e0;font-family:'Cairo';font-size:13px;cursor:pointer}
+.chip.on{border-color:#d8b36a;background:rgba(216,179,106,.14);color:#f0d9a4;font-weight:700}
+.btn{width:100%;margin-top:18px;padding:16px;border:0;border-radius:13px;background:#d8b36a;color:#171307;font-family:'Cairo';font-weight:800;font-size:17px;cursor:pointer}
+.btn.alt{background:#1b212b;color:#e9e6de;border:1px solid #2a3140;margin-top:10px}
+.note{font-size:12.5px;color:#7d8694;margin-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مولّد إعلانات المحلات</h1>
+  <div class="sub">اكتب اسم المحل والتليفون والعرض، واختار المقاس، ونزّل الإعلان جاهز.</div>
+  <div class="grid">
+    <div class="stage"><canvas id="cv"></canvas></div>
+    <div>
+      <label>اسم المحل أو العيادة</label>
+      <input type="text" id="name" value="عيادة النور للأسنان">
+      <label>التليفون</label>
+      <input type="text" id="phone" dir="ltr" style="text-align:right" value="0100 123 4567">
+      <label>العرض (السطر الكبير)</label>
+      <input type="text" id="offer" value="خصم 25% على التبييض">
+      <label>العنوان (اختياري)</label>
+      <input type="text" id="headline" value="ابتسامة تفرق">
+      <label>سطر تحت العرض (اختياري)</label>
+      <input type="text" id="extra" value="الكشف مجانًا أول زيارة">
+      <label>الشكل</label>
+      <div class="row" id="tpl"></div>
+      <label>المقاس</label>
+      <div class="row" id="sz"></div>
+      <button class="btn" id="dl">نزّل الصورة</button>
+      <button class="btn alt" id="dlall">نزّل كل المقاسات</button>
+      <div class="note">الصور بتنزل بدقة كاملة 1080 بكسل، جاهزة للنشر على فيسبوك وإنستجرام وتيك توك.</div>
+    </div>
+  </div>
+</div>
+<script>
+/* Ad maker — canvas renderer, cinematic presets, Egyptian Arabic RTL. */
+(function () {
+  const SIZES = {
+    sq: { w: 1080, h: 1080 },
+    pt: { w: 1080, h: 1350 },
+    st: { w: 1080, h: 1920 }
+  };
+  const F = { reg: 'Cairo', black: 'Tajawal' };
+
+  // ---------- primitives ----------
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function font(ctx, size, weight, fam) { ctx.font = weight + ' ' + Math.round(size) + 'px ' + (fam || F.reg); }
+  function measure(ctx, text, size, weight, fam) { font(ctx, size, weight, fam); return ctx.measureText(text).width; }
+  function fitSize(ctx, text, maxW, size, weight, fam, min) {
+    min = min || 18; let s = size;
+    while (s > min && measure(ctx, text, s, weight, fam) > maxW) s -= 2;
+    return s;
+  }
+  function wrap(ctx, text, maxW, size, weight, fam) {
+    const words = String(text).trim().split(/\s+/); const lines = []; let cur = '';
+    for (const w of words) {
+      const t = cur ? cur + ' ' + w : w;
+      if (measure(ctx, t, size, weight, fam) <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function fitLines(ctx, text, maxW, size, weight, fam, maxLines, min) {
+    let s = size, lines = wrap(ctx, text, maxW, s, weight, fam);
+    let guard = 0;
+    while (lines.length > maxLines && s > (min || 24) && guard++ < 60) {
+      s -= 3; lines = wrap(ctx, text, maxW, s, weight, fam);
+    }
+    return { size: s, lines };
+  }
+  function glow(ctx, x, y, r, rgb, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
+    g.addColorStop(0.55, 'rgba(' + rgb + ',' + a * 0.35 + ')');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  function vignette(ctx, w, h, s) {
+    const g = ctx.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.15, w / 2, h * 0.5, Math.max(w, h) * 0.8);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + s + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+  let noiseTile = null;
+  function noise(ctx, w, h, alpha) {
+    if (!noiseTile) {
+      const c = document.createElement('canvas'); c.width = c.height = 160;
+      const x = c.getContext('2d'); const d = x.createImageData(160, 160);
+      for (let i = 0; i < d.data.length; i += 4) { const v = 110 + Math.random() * 145; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+      x.putImageData(d, 0, 0); noiseTile = c;
+    }
+    ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'overlay';
+    ctx.fillStyle = ctx.createPattern(noiseTile, 'repeat'); ctx.fillRect(0, 0, w, h); ctx.restore();
+  }
+  function goldGrad(ctx, x0, y0, x1, y1) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, '#F6E3B4'); g.addColorStop(0.45, '#D8B36A'); g.addColorStop(1, '#A87F3C');
+    return g;
+  }
+  function phonePill(ctx, cx, y, phone, o) {
+    o = Object.assign({ pad: 52, h: 96, size: 44, fill: 'rgba(216,179,106,0.10)', stroke: 'rgba(216,179,106,0.55)', color: '#F5F1E8', weight: 700 }, o || {});
+    const tw = measure(ctx, phone, o.size, o.weight, F.reg);
+    const wBox = tw + o.pad * 2, x = cx - wBox / 2;
+    ctx.save();
+    rr(ctx, x, y, wBox, o.h, o.h / 2); ctx.fillStyle = o.fill; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = o.stroke; ctx.stroke();
+    ctx.fillStyle = o.color; ctx.direction = 'ltr'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    font(ctx, o.size, o.weight, F.reg);
+    ctx.fillText(phone, cx, y + o.h / 2 + 2);
+    ctx.restore();
+  }
+  function label(ctx, txt, x, y, size, color, align, spacing) {
+    ctx.save();
+    ctx.direction = 'rtl'; ctx.textAlign = align || 'right'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = color; ctx.letterSpacing = (spacing || 0) + 'px';
+    font(ctx, size, 600, F.reg);
+    ctx.fillText(txt, x, y);
+    ctx.restore();
+  }
+
+  // shared vertical rhythm
+  function rhythm(h, w) {
+    const tall = h / w;
+    const pad = w * 0.088;
+    const brandY = h * (tall > 1.5 ? 0.075 : 0.095);
+    const sc = tall > 1.5 ? 1.38 : (tall > 1.15 ? 1.14 : 1);
+    const phoneH = w * 0.088 * sc;
+    const phoneBottom = h - (tall > 1.5 ? h * 0.075 : pad);
+    const contentTop = brandY + w * 0.075;
+    const contentBottom = phoneBottom - phoneH - w * 0.10;
+    return { tall, pad, brandY, phoneH, phoneBottom, contentTop, contentBottom, s: sc, center: tall > 1.5 ? 0.40 : 0.42 };
+  }
+
+  // ---------- 1. gold ----------
+  function tGold(ctx, w, h, d) {
+    const r = rhythm(h, w);
+    const g = ctx.createLinearGradient(0, 0, w * 0.45, h);
+    g.addColorStop(0, '#0A0D12'); g.addColorStop(0.5, '#121822'); g.addColorStop(1, '#080B0F');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    glow(ctx, w * 0.15, h * 0.1, w * 0.85, '216,179,106', 0.18);
+    glow(ctx, w * 0.95, h * 0.9, w * 0.75, '216,179,106', 0.09);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(216,179,106,0.14)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(w * 0.5, h * 1.02, w * (0.55 + i * 0.12), Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
+    ctx.restore();
+    vignette(ctx, w, h, 0.6); noise(ctx, w, h, 0.05);
+
+    label(ctx, d.name, w - r.pad, r.brandY, fitSize(ctx, d.name, w * 0.72, w * 0.026, 600, F.reg, 18), 'rgba(216,179,106,0.95)', 'right', 3);
+    ctx.save(); ctx.strokeStyle = 'rgba(216,179,106,0.30)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(w - r.pad, r.brandY + 24); ctx.lineTo(w - r.pad - 110, r.brandY + 24); ctx.stroke(); ctx.restore();
+
+    const S = r.s, ks = w * 0.023 * r.s, hsMax = w * (r.tall > 1.5 ? 0.115 : 0.105) * r.s, osMax = w * (r.tall > 1.5 ? 0.095 : 0.088) * r.s, es = w * 0.025 * r.s;
+    const hl = fitLines(ctx, d.headline, w - r.pad * 2, hsMax, 900, F.black, 2, 30);
+    const offSize = fitSize(ctx, d.offer, w - r.pad * 2, osMax, 900, F.black, 26);
+    const lead = hl.size * 1.16;
+    let total = ks * 2.2 + hl.lines.length * lead + offSize * 1.25 + (d.extra ? es * 2.1 : 0);
+    let y = r.contentTop + Math.max(0, (r.contentBottom - r.contentTop - total) * r.center);
+
+    label(ctx, d.kicker, w - r.pad, y, ks, 'rgba(245,241,232,0.55)', 'right', 6);
+    y += ks * 1.5;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#F7F3EA';
+    for (const ln of hl.lines) {
+      const s2 = fitSize(ctx, ln, w - r.pad * 2, hl.size, 900, F.black, 24);
+      font(ctx, s2, 900, F.black); ctx.fillText(ln, w - r.pad, y + s2 * 0.78); y += lead;
+    }
+    ctx.restore();
+    y += offSize * 0.18;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right';
+    ctx.fillStyle = goldGrad(ctx, w - r.pad, y, w - r.pad - 420, y + offSize);
+    ctx.shadowColor = 'rgba(216,179,106,0.35)'; ctx.shadowBlur = 28;
+    font(ctx, offSize, 900, F.black); ctx.fillText(d.offer, w - r.pad, y + offSize * 0.82);
+    ctx.shadowBlur = 0; ctx.restore();
+    if (d.extra) {
+      y += offSize * 1.12;
+      label(ctx, d.extra, w - r.pad, y + es, fitSize(ctx, d.extra, w - r.pad * 2, es, 600, F.reg, 18), 'rgba(245,241,232,0.62)', 'right', 1);
+    }
+    label(ctx, 'للحجز والاستفسار', w / 2, r.phoneBottom - r.phoneH - w * 0.035, w * 0.021, 'rgba(245,241,232,0.5)', 'center', 3);
+    phonePill(ctx, w / 2, r.phoneBottom - r.phoneH, d.phone, { h: r.phoneH, size: w * 0.042 * r.s, fill: 'rgba(216,179,106,0.12)', stroke: 'rgba(216,179,106,0.6)' });
+  }
+
+  // ---------- 2. light ----------
+  function tLight(ctx, w, h, d) {
+    const r = rhythm(h, w);
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#FDFCF9'); g.addColorStop(0.55, '#F3F0E8'); g.addColorStop(1, '#E6E0D3');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    glow(ctx, w * 0.88, h * 0.06, w * 0.75, '15,122,114', 0.10);
+    glow(ctx, w * 0.05, h * 0.98, w * 0.6, '200,169,107', 0.18);
+    noise(ctx, w, h, 0.03);
+    const ink = '#0E161D', teal = '#0F7A72';
+
+    label(ctx, d.name, w - r.pad, r.brandY, fitSize(ctx, d.name, w * 0.66, w * 0.026, 700, F.reg, 18), teal, 'right', 3);
+    ctx.save(); ctx.strokeStyle = teal; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(r.pad + w * 0.016, r.brandY - w * 0.009, w * 0.016, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r.pad + w * 0.016, r.brandY - w * 0.009 - w * 0.008); ctx.lineTo(r.pad + w * 0.016, r.brandY - w * 0.009 + w * 0.008); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r.pad + w * 0.008, r.brandY - w * 0.009); ctx.lineTo(r.pad + w * 0.024, r.brandY - w * 0.009); ctx.stroke();
+    ctx.restore();
+
+    const S = r.s, ks = w * 0.022 * r.s, hsMax = w * (r.tall > 1.5 ? 0.105 : 0.095) * r.s, osMax = w * 0.072 * r.s, es = w * 0.025 * r.s;
+    const hl = fitLines(ctx, d.headline, w - r.pad * 2, hsMax, 900, F.black, 2, 30);
+    const offSize = fitSize(ctx, d.offer, w - r.pad * 2, osMax, 900, F.black, 26);
+    const lead = hl.size * 1.14;
+    const total = ks * 2.2 + hl.lines.length * lead + offSize * 1.3 + (d.extra ? es * 2.1 : 0);
+    let y = r.contentTop + Math.max(0, (r.contentBottom - r.contentTop - total) * r.center);
+
+    label(ctx, d.kicker, w - r.pad, y, ks, 'rgba(15,122,114,0.85)', 'right', 5);
+    y += ks * 1.5;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = ink;
+    for (const ln of hl.lines) {
+      const s2 = fitSize(ctx, ln, w - r.pad * 2, hl.size, 900, F.black, 24);
+      font(ctx, s2, 900, F.black); ctx.fillText(ln, w - r.pad, y + s2 * 0.78); y += lead;
+    }
+    ctx.restore();
+    y += offSize * 0.22;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = teal;
+    font(ctx, offSize, 900, F.black); ctx.fillText(d.offer, w - r.pad, y + offSize * 0.8); ctx.restore();
+    if (d.extra) {
+      y += offSize * 1.15;
+      label(ctx, d.extra, w - r.pad, y + es, fitSize(ctx, d.extra, w - r.pad * 2, es, 600, F.reg, 18), 'rgba(14,22,29,0.60)', 'right', 1);
+    }
+    const barW = w - r.pad * 2, barH = r.phoneH * 1.15, barY = r.phoneBottom - barH;
+    ctx.save();
+    ctx.shadowColor = 'rgba(14,22,29,0.18)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+    rr(ctx, r.pad, barY, barW, barH, 20); ctx.fillStyle = ink; ctx.fill();
+    ctx.restore();
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(245,241,232,0.66)'; font(ctx, w * 0.021, 600, F.reg);
+    ctx.fillText('اتصل أو واتساب', w - r.pad - 34, barY + barH / 2 + 2);
+    ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.fillStyle = '#F7F4EC';
+    font(ctx, fitSize(ctx, d.phone, barW * 0.52, w * 0.038, 700, F.reg, 20), 700, F.reg);
+    ctx.fillText(d.phone, r.pad + 34, barY + barH / 2 + 2);
+    ctx.restore();
+  }
+
+  // ---------- 3. emerald ----------
+  function tEmerald(ctx, w, h, d) {
+    const r = rhythm(h, w);
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#05201D'); g.addColorStop(0.5, '#0A2F2A'); g.addColorStop(1, '#03100E');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    glow(ctx, w * 0.85, h * 0.12, w * 0.8, '63,190,170', 0.18);
+    glow(ctx, w * 0.08, h * 0.92, w * 0.7, '216,179,106', 0.10);
+    ctx.save();
+    const cy = h * 0.46, rad = w * 0.42;
+    ctx.strokeStyle = 'rgba(216,179,106,0.16)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(w * 0.5, cy, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(63,190,170,0.12)';
+    ctx.beginPath(); ctx.arc(w * 0.5, cy, rad * 1.14, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    vignette(ctx, w, h, 0.55); noise(ctx, w, h, 0.045);
+
+    label(ctx, d.name, w / 2, r.brandY, fitSize(ctx, d.name, w * 0.8, w * 0.027, 700, F.reg, 18), 'rgba(216,179,106,0.95)', 'center', 5);
+
+    const S = r.s, ks = w * 0.022 * r.s, hsMax = w * (r.tall > 1.5 ? 0.11 : 0.10) * r.s, osMax = w * (r.tall > 1.5 ? 0.10 : 0.092) * r.s, es = w * 0.025 * r.s;
+    const hl = fitLines(ctx, d.headline, w - r.pad * 2, hsMax, 900, F.black, 2, 30);
+    const offSize = fitSize(ctx, d.offer, w - r.pad * 2, osMax, 900, F.black, 26);
+    const lead = hl.size * 1.15;
+    const total = ks * 2.2 + hl.lines.length * lead + offSize * 1.28 + (d.extra ? es * 2.1 : 0);
+    let y = r.contentTop + Math.max(0, (r.contentBottom - r.contentTop - total) * r.center);
+
+    label(ctx, d.kicker, w / 2, y, ks, 'rgba(240,247,245,0.58)', 'center', 7);
+    y += ks * 1.5;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.fillStyle = '#F3F8F6';
+    for (const ln of hl.lines) {
+      const s2 = fitSize(ctx, ln, w - r.pad * 2, hl.size, 900, F.black, 24);
+      font(ctx, s2, 900, F.black); ctx.fillText(ln, w / 2, y + s2 * 0.78); y += lead;
+    }
+    ctx.restore();
+    y += offSize * 0.2;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center';
+    ctx.fillStyle = goldGrad(ctx, 0, y, 0, y + offSize);
+    ctx.shadowColor = 'rgba(216,179,106,0.3)'; ctx.shadowBlur = 24;
+    font(ctx, offSize, 900, F.black); ctx.fillText(d.offer, w / 2, y + offSize * 0.82);
+    ctx.shadowBlur = 0; ctx.restore();
+    if (d.extra) {
+      y += offSize * 1.14;
+      label(ctx, d.extra, w / 2, y + es, fitSize(ctx, d.extra, w - r.pad * 2, es, 600, F.reg, 18), 'rgba(240,247,245,0.65)', 'center', 1);
+    }
+    label(ctx, 'احجز موعدك', w / 2, r.phoneBottom - r.phoneH - w * 0.035, w * 0.021, 'rgba(240,247,245,0.45)', 'center', 3);
+    phonePill(ctx, w / 2, r.phoneBottom - r.phoneH, d.phone, { h: r.phoneH, size: w * 0.042 * r.s, fill: 'rgba(4,26,23,0.55)', stroke: 'rgba(216,179,106,0.62)' });
+  }
+
+  // ---------- 4. bold ----------
+  function tBold(ctx, w, h, d) {
+    const r = rhythm(h, w);
+    ctx.fillStyle = '#08090A'; ctx.fillRect(0, 0, w, h);
+    glow(ctx, w * 0.5, h * 0.22, w * 1.0, '243,238,228', 0.07);
+    glow(ctx, w * 0.5, h * 0.95, w * 0.8, '216,179,106', 0.10);
+    noise(ctx, w, h, 0.05);
+    ctx.save(); ctx.strokeStyle = 'rgba(243,238,228,0.14)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(w * 0.045, h * 0.035, w * 0.91, h * 0.93); ctx.restore();
+
+    label(ctx, d.name, w - r.pad, r.brandY, fitSize(ctx, d.name, w * 0.7, w * 0.028, 700, F.reg, 18), '#F5F1E8', 'right', 2);
+
+    const S = r.s, ks = w * 0.022 * r.s, hsMax = w * (r.tall > 1.5 ? 0.115 : 0.105) * r.s, es = w * 0.025 * r.s;
+    const hl = fitLines(ctx, d.headline, w - r.pad * 2, hsMax, 900, F.black, 2, 30);
+    const lead = hl.size * 1.14;
+    const blockH = w * 0.135;
+    const total = ks * 2.2 + hl.lines.length * lead + w * 0.075 + blockH + (d.extra ? es * 2.1 : 0);
+    let y = r.contentTop + Math.max(0, (r.contentBottom - r.contentTop - total) * r.center);
+
+    label(ctx, d.kicker, w - r.pad, y, ks, 'rgba(243,238,228,0.55)', 'right', 6);
+    y += ks * 1.5;
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#FFFFFF';
+    for (const ln of hl.lines) {
+      const s2 = fitSize(ctx, ln, w - r.pad * 2, hl.size, 900, F.black, 24);
+      font(ctx, s2, 900, F.black); ctx.fillText(ln, w - r.pad, y + s2 * 0.78); y += lead;
+    }
+    ctx.restore();
+    y += w * 0.055;
+    const bx = r.pad * 0.85, bw = w - bx * 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+    rr(ctx, bx, y, bw, blockH, 16); ctx.fillStyle = '#F5F1E8'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#0A0A0B';
+    font(ctx, fitSize(ctx, d.offer, bw - 70, w * 0.072, 900, F.black, 26), 900, F.black);
+    ctx.fillText(d.offer, w / 2, y + blockH / 2 + 4); ctx.restore();
+    y += blockH;
+    if (d.extra) label(ctx, d.extra, w - r.pad, y + es * 1.9, fitSize(ctx, d.extra, w - r.pad * 2, es, 600, F.reg, 18), 'rgba(243,238,228,0.62)', 'right', 1);
+
+    label(ctx, 'كلمنا دلوقتي', w / 2, r.phoneBottom - r.phoneH - w * 0.035, w * 0.021, 'rgba(243,238,228,0.45)', 'center', 3);
+    phonePill(ctx, w / 2, r.phoneBottom - r.phoneH, d.phone, { h: r.phoneH, size: w * 0.042 * r.s, fill: 'rgba(243,238,228,0.05)', stroke: 'rgba(243,238,228,0.45)' });
+  }
+
+  const TEMPLATES = [
+    { id: 'gold', name: 'ذهبي فخم', draw: tGold, headline: 'ابتسامة تفرق', kicker: 'عرض الشهر' },
+    { id: 'light', name: 'أبيض نضيف', draw: tLight, headline: 'أسنانك في إيد أمينة', kicker: 'عيادة أسنان' },
+    { id: 'emerald', name: 'أخضر طبي', draw: tEmerald, headline: 'تقويم أسنان شفاف', kicker: 'عرض خاص' },
+    { id: 'bold', name: 'أسود جسور', draw: tBold, headline: 'تبييض بالليزر في جلسة', kicker: 'عرض محدود' }
+  ];
+
+  function render(canvas, opts) {
+    const t = TEMPLATES.find(x => x.id === opts.template) || TEMPLATES[0];
+    const s = SIZES[opts.size] || SIZES.sq;
+    canvas.width = s.w; canvas.height = s.h;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, s.w, s.h);
+    ctx.textBaseline = 'alphabetic';
+    const data = Object.assign({ headline: t.headline, kicker: t.kicker }, opts.data || {});
+    if (!data.headline) data.headline = t.headline;
+    if (!data.kicker) data.kicker = t.kicker;
+    t.draw(ctx, s.w, s.h, data);
+    return canvas;
+  }
+
+  window.AdMaker = { render, TEMPLATES, SIZES };
+})();
+
+</script>
+<script>
+const cv = document.getElementById('cv');
+const state = { template: 'gold', size: 'sq' };
+const $ = id => document.getElementById(id);
+function data(){ return { name: $('name').value.trim() || 'اسم المحل', phone: $('phone').value.trim() || '0100 000 0000', offer: $('offer').value.trim() || 'عرض خاص', extra: $('extra').value.trim(), headline: $('headline').value.trim() }; }
+function draw(){ AdMaker.render(cv, { template: state.template, size: state.size, data: data() }); }
+function buildChips(){
+  const t = $('tpl'); t.innerHTML='';
+  AdMaker.TEMPLATES.forEach(x=>{ const b=document.createElement('button'); b.className='chip'+(state.template===x.id?' on':''); b.textContent=x.name; b.onclick=()=>{state.template=x.id; $('headline').value=x.headline; buildChips(); draw();}; t.appendChild(b); });
+  const s = $('sz'); s.innerHTML='';
+  [['sq','مربع 1:1'],['pt','طولي 4:5'],['st','ستوري 9:16']].forEach(([k,lab])=>{ const b=document.createElement('button'); b.className='chip'+(state.size===k?' on':''); b.textContent=lab; b.onclick=()=>{state.size=k; buildChips(); draw();}; s.appendChild(b); });
+}
+function save(sizeKey){
+  const c = document.createElement('canvas');
+  AdMaker.render(c, { template: state.template, size: sizeKey, data: data() });
+  c.toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download = 'ad-' + state.template + '-' + sizeKey + '.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+}
+['name','phone','offer','extra','headline'].forEach(id=>$(id).addEventListener('input', draw));
+$('dl').onclick = ()=>save(state.size);
+$('dlall').onclick = ()=>{ ['sq','pt','st'].forEach((k,i)=>setTimeout(()=>save(k), i*700)); };
+document.fonts.ready.then(()=>{ buildChips(); draw(); });
+</script>
+<script>
+(function(){try{var k=location.pathname.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'root';
+fetch('https://abacus.jasoncameron.dev/hit/mohamedali-ads/'+k,{mode:'cors'}).catch(function(){});}catch(e){}})();
+</script>
+</body>
+</html>
