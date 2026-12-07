@@ -53,6 +53,7 @@ footer{margin-top:40px;font-size:.85rem;color:#6b6256;border-top:1px solid #e6df
   }
   set('v-state','Open, trading since 1:00 AM Cairo time');
  }
+ try{fetch('https://abacus.jasoncameron.dev/hit/mohamedali-site/en',{mode:'cors'}).catch(function(){})}catch(e){}
  boot();
 })();
 </script>
