@@ -40,7 +40,7 @@ a.btn{display:block;text-align:center;background:var(--gold);color:#17130a;font-
 
 <header>
   <div class="brand">The Gold Mayor</div>
-  <div class="date">Updated Tuesday, December 8, 2026, 6:20 PM Cairo time</div>
+  <div class="date" id="updated">Updated Tuesday, December 8, 2026, 6:20 PM Cairo time</div>
 </header>
 
 <h1>Gold and Dollar Signals</h1>
@@ -107,5 +107,21 @@ a.btn{display:block;text-align:center;background:var(--gold);color:#17130a;font-
 <a class="btn2" href="https://loda5070-creator.github.io/gold-analysis/">Live analysis tool</a>
 
 </div>
+<script>
+/* كاش-جارد: لو النسخة اللي في المتصفح أقدم من المنشورة، الصفحة تعيد تحميل نفسها مرة واحدة */
+(function(){
+  if(/[?&]nv=/.test(location.search))return;
+  var el=document.getElementById('updated');
+  if(!el||!window.fetch||!window.DOMParser)return;
+  var mine=(el.textContent||'').trim();
+  if(!mine)return;
+  fetch(location.pathname+'?probe='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var d=new DOMParser().parseFromString(t,'text/html');
+    var n=d.getElementById('updated');
+    var rem=n?(n.textContent||'').trim():'';
+    if(rem&&rem!==mine){location.replace(location.pathname+'?nv='+Date.now());}
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
